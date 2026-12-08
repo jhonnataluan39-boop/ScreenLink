@@ -28,31 +28,20 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Encontrar projeto Android
+      - name: Extrair projeto ScreenLink
         run: |
-          FILE=$(find . -name settings.gradle.kts -o -name settings.gradle | head -n 1)
+          unzip -o ScreenLink-Android-Project.zip -d extracted
 
-          if [ -z "$FILE" ]; then
-            echo "ERRO: settings.gradle não encontrado!"
-            echo "Arquivos disponíveis:"
-            find . -maxdepth 4 -type f | head -100
-            exit 1
-          fi
+          echo "Arquivos extraídos:"
+          find extracted -maxdepth 4 -type f | head -80
 
-          PROJECT_DIR=$(dirname "$FILE")
-          echo "Projeto encontrado em: $PROJECT_DIR"
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
-
-      - name: Compilar APK
-        run: gradle -p "$PROJECT_DIR" assembleDebug
-
-      - name: Verificar APK
+      - name: Compilar aplicativo
         run: |
-          find "$PROJECT_DIR/app/build/outputs/apk" -name "*.apk"
+          gradle -p extracted/ScreenLink assembleDebug
 
-      - name: Enviar APK
+      - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
           name: ScreenLink-APK
-          path: '**/app/build/outputs/apk/debug/*.apk'
+          path: extracted/ScreenLink/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
